@@ -575,7 +575,11 @@ def apply_pricing_rule_on_transaction(doc):
 		for d in pricing_rules:
 			if d.price_or_product_discount == "Price":
 				if d.apply_discount_on:
-					doc.set("apply_discount_on", d.apply_discount_on)
+					rule_applies = not d.coupon_code_based
+					if d.coupon_code_based and doc.get("coupon_code"):
+						rule_applies = frappe.db.get_value("Coupon Code", doc.get("coupon_code"), "pricing_rule") == d.name
+					if rule_applies:
+						doc.set("apply_discount_on", d.apply_discount_on)
 				# Variable to track whether the condition has been met
 				condition_met = False
 
